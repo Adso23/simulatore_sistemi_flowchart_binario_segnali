@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulatore Modulo 1 — Classe 3ET1</title>
+<style>
+  /* ===== PALETTE E VARIABILI TEMA INGEGNERISTICO ===== */
+  :root {
+    --navy: #003264;
+    --navy-dark: #002144;
+    --teal: #008184;
+    --teal-bg: #e6f4f4;
+    --col-p: #005abe;
+    --col-p-bg: #e8f1fb;
+    --col-i: #008746;
+    --col-i-bg: #e6f5ed;
+    --col-d: #d25f00;
+    --col-d-bg: #fcf0e6;
+    --col-err: #b90000;
+    --col-err-bg: #fbeaea;
+    --col-h: #78288c;
+    --col-h-bg: #f4eaf7;
+    --gold: #d97706;
+    --gold-bg: #fef3c7;
+
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --border-soft: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --shadow: 0 2px 8px rgba(0, 50, 100, 0.07);
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --font-math: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, #004785 100%);
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 3px 10px rgba(0, 33, 68, 0.25);
+    position: sticky;
+    top: 0;
+    z-index: 60;
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 40px; height: 40px; border-radius: 8px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.2px; }
+  .brand p { font-size: 0.77rem; color: #dbeafe; }
+
+  /* ===== TAB NAVIGATION ===== */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab-btn {
+    background: rgba(255,255,255,0.12);
+    color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.24);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.22); color: #fff; }
+  .tab-btn.active {
+    background: #fff; color: var(--navy); border-color: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  }
+
+  main { max-width: 1580px; margin: 0 auto; padding: 14px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ===== BANNER SFIDA ATTIVA ===== */
+  .challenge-banner {
+    display: none;
+    background: #fffbeb;
+    border: 1.5px solid #f59e0b;
+    border-left: 5px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+  .challenge-banner.visible { display: flex; }
+  .challenge-banner.passed { background: var(--col-i-bg); border-color: var(--col-i); border-left-color: var(--col-i); }
+  .cb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 0.74rem; font-weight: 700; padding: 3px 8px;
+    border-radius: 999px; font-family: var(--font-mono);
+  }
+  .chip.ok { background: #dcfce7; color: #14532d; border: 1px solid #16a34a; }
+  .chip.ko { background: #fee2e2; color: #7f1d1d; border: 1px solid #dc2626; }
+
+  /* ===== LAYOUT LABORATORIO ===== */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 332px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 1080px) { .lab-grid { grid-template-columns: 1fr; } }
+
+  /* ===== CARD ===== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-head {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border-soft);
+    padding: 8px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card-head h2, .card-head h3 {
+    font-size: 0.85rem; font-weight: 700; color: var(--navy);
+    text-transform: uppercase; letter-spacing: 0.35px;
+  }
+  .card-body { padding: 11px 13px; }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar { display: flex; flex-direction: column; gap: 12px; }
+  .ctrl-group { margin-bottom: 10px; }
+  .ctrl-group:last-child { margin-bottom: 0; }
+  .ctrl-label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.79rem; font-weight: 600; color: var(--text); margin-bottom: 4px;
+  }
+  .tag-meta {
+    font-size: 0.67rem; font-weight: 700; padding: 1px 6px;
+    border-radius: 4px; text-transform: uppercase;
+  }
+
+  select, input[type="number"], input[type="text"] {
+    font-family: inherit; font-size: 0.83rem;
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 8px; background: #fff; color: var(--text);
+  }
+  select { width: 100%; cursor: pointer; font-weight: 600; }
+
+  .slider-row {
+    display: grid; grid-template-columns: 1fr 74px; gap: 8px; align-items: center;
+  }
+  input[type="range"] {
+    width: 100%; height: 6px; border-radius: 4px; accent-color: var(--teal); cursor: pointer;
+  }
+  input[type="range"].range-p { accent-color: var(--col-p); }
+  input[type="range"].range-i { accent-color: var(--col-i); }
+  input[type="range"].range-d { accent-color: var(--col-d); }
+  input[type="range"].range-err { accent-color: var(--col-err); }
+  input[type="number"].num-in {
+    width: 100%; font-family: var(--font-mono); font-size: 0.77rem; padding: 4px 6px; text-align: right;
+  }
+
+  .pid-box {
+    border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;
+    border: 1px solid var(--border-soft);
+  }
+  .pid-box.p { background: var(--col-p-bg); border-left: 4px solid var(--col-p); }
+  .pid-box.i { background: var(--col-i-bg); border-left: 4px solid var(--col-i); }
+  .pid-box.d { background: var(--col-d-bg); border-left: 4px solid var(--col-d); }
+  .pid-box.h { background: var(--col-h-bg); border-left: 4px solid var(--col-h); }
+
+  /* ===== PULSANTI ===== */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .btn {
+    border: 1px solid var(--border); background: #f8fafc; color: var(--navy);
+    font-size: 0.76rem; font-weight: 600; padding: 6px 10px; border-radius: 6px;
+    cursor: pointer; transition: all 0.14s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .btn:hover { background: #e2e8f0; }
+  .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.primary:hover { background: #00686b; }
+  .btn.navy { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn.navy:hover { background: var(--navy-dark); }
+  .btn.danger { background: var(--col-err-bg); color: var(--col-err); border-color: #f5b4b4; }
+  .btn.danger:hover { background: #f8d4d4; }
+  .btn.sm { padding: 4px 7px; font-size: 0.71rem; }
+  .btn.full { width: 100%; }
+
+  .seg-toggle {
+    display: grid; grid-template-columns: 1fr 1fr;
+    background: #e2e8f0; padding: 2px; border-radius: 7px; gap: 2px;
+  }
+  .seg-toggle button {
+    border: none; background: transparent; padding: 5px 6px;
+    font-size: 0.73rem; font-weight: 700; color: var(--text-muted);
+    border-radius: 5px; cursor: pointer;
+  }
+  .seg-toggle button.active {
+    background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  }
+
+  .check-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.79rem; font-weight: 600; padding: 4px 0; cursor: pointer;
+  }
+  .check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--teal); cursor: pointer; }
+
+  .sub-panel {
+    margin-top: 6px; padding: 8px 10px; background: #f8fafc;
+    border: 1px solid var(--border-soft); border-radius: 6px;
+  }
+  .hidden { display: none !important; }
+
+  .info-pill {
+    font-size: 0.74rem; background: var(--col-h-bg); color: var(--col-h);
+    border: 1px solid #d9b6e3; padding: 6px 9px; border-radius: 6px;
+    margin-top: 6px; font-family: var(--font-mono);
+  }
+
+  /* ===== AREA PRINCIPALE ===== */
+  .main-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .canvas-wrap { position: relative; width: 100%; background: #fff; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* ===== SVG INTERATTIVO & ISPETTORE ===== */
+  .svg-clickable { cursor: pointer; transition: filter 0.14s ease; }
+  .svg-clickable:hover { filter: drop-shadow(0 0 4px rgba(0, 129, 132, 0.55)); }
+  .svg-selected rect.hl-target, .svg-selected circle.hl-target {
+    stroke: var(--gold) !important;
+    stroke-width: 3.4 !important;
+    filter: drop-shadow(0 0 6px rgba(217, 119, 6, 0.55));
+  }
+  .svg-selected .pill-bg {
+    fill: var(--gold-bg) !important;
+    stroke: var(--gold) !important;
+    stroke-width: 2 !important;
+  }
+  .svg-selected line.hl-line { stroke: var(--gold) !important; stroke-width: 3.4 !important; }
+
+  .inspector-prompt {
+    background: #f8fafc;
+    border-top: 1px dashed var(--border);
+    padding: 8px 13px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .inspector-panel {
+    border-top: 2px solid var(--navy);
+    background: #f8fafc;
+    padding: 12px 14px;
+  }
+  .insp-head {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+  }
+  .insp-title {
+    font-size: 0.92rem; font-weight: 800; color: var(--navy);
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .insp-badge {
+    font-size: 0.69rem; font-weight: 700; padding: 2px 8px;
+    border-radius: 999px; background: var(--gold-bg); color: #92400e; border: 1px solid #f59e0b;
+  }
+  .insp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 780px) { .insp-grid { grid-template-columns: 1fr; } }
+
+  .insp-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+  }
+  .insp-card h4 {
+    font-size: 0.7rem; font-weight: 800; color: var(--teal);
+    text-transform: uppercase; letter-spacing: 0.35px; margin-bottom: 6px;
+  }
+  .insp-card p { font-size: 0.8rem; color: var(--text); }
+
+  /* ===== RENDERING FORMULE HTML/CSS ===== */
+  .math {
+    font-family: var(--font-math);
+    font-size: 0.98rem;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    line-height: 1.3;
+  }
+  .math-block {
+    margin: 5px 0;
+    padding: 6px 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+    overflow-x: auto;
+  }
+  .mv { font-style: italic; font-weight: 600; }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    font-size: 0.92em;
+  }
+  .frac > .num { padding: 0 4px 1px; border-bottom: 1.4px solid #0f172a; text-align: center; white-space: nowrap; }
+  .frac > .den { padding: 1px 4px 0; text-align: center; white-space: nowrap; }
+
+  /* ===== PLAYBAR ===== */
+  .playbar {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 8px 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .scrubber-wrap { flex: 1; min-width: 140px; display: flex; align-items: center; }
+  .time-readout {
+    font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: var(--navy);
+    background: #f1f5f9; padding: 3px 8px; border-radius: 5px;
+    border: 1px solid var(--border-soft); white-space: nowrap;
+  }
+
+  /* ===== KPI METRICHE ===== */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 560px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .kpi-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-top: 3px solid var(--navy); border-radius: 8px;
+    padding: 8px 11px; box-shadow: var(--shadow);
+  }
+  .kpi-card.teal { border-top-color: var(--teal); }
+  .kpi-card.orange { border-top-color: var(--col-d); }
+  .kpi-card.red { border-top-color: var(--col-err); }
+  .kpi-card.green { border-top-color: var(--col-i); }
+  .kpi-card.purple { border-top-color: var(--col-h); }
+  .kpi-title { font-size: 0.69rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+  .kpi-val { font-family: var(--font-mono); font-size: 1.02rem; font-weight: 800; color: var(--navy); margin-top: 2px; }
+  .kpi-sub { font-size: 0.68rem; color: var(--text-muted); font-family: var(--font-mono); }
+
+  /* ===== BIT BANK & TABELLE ===== */
+  .bit-bank { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+  @media (max-width: 640px) { .bit-bank { grid-template-columns: repeat(4, 1fr); } }
+
+  .bit-cell {
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 4px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.14s ease;
+  }
+  .bit-cell:hover { border-color: var(--teal); transform: translateY(-1px); }
+  .bit-cell.on { background: var(--col-p-bg); border-color: var(--col-p); }
+  .bit-cell.msb-neg { border-style: dashed; }
+  .bit-cell.msb-neg.on { background: var(--col-err-bg); border-color: var(--col-err); }
+  .bit-weight { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); font-family: var(--font-mono); }
+  .bit-val { font-size: 1.35rem; font-weight: 800; font-family: var(--font-mono); color: var(--navy); margin: 2px 0; }
+  .bit-cell.msb-neg.on .bit-val { color: var(--col-err); }
+  .bit-pos { font-size: 0.68rem; color: var(--text-muted); font-family: var(--font-mono); }
+
+  table.eng-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-family: var(--font-mono); }
+  table.eng-table th, table.eng-table td { border: 1px solid var(--border-soft); padding: 6px 8px; text-align: center; }
+  table.eng-table th { background: #f1f5f9; color: var(--navy); font-family: var(--font-sans); font-weight: 700; font-size: 0.75rem; }
+
+  .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ===== SFIDE GUIDATE ===== */
+  .challenges-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 820px) { .challenges-grid { grid-template-columns: 1fr; } }
+  .ch-card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 15px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  }
+  .ch-card.done { border-color: var(--col-i); background: linear-gradient(180deg, #f3fbf6 0%, #fff 45%); }
+  .ch-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .ch-badge { font-size: 0.71rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; white-space: nowrap; }
+  .ch-badge.done { background: var(--col-i); color: #fff; }
+  .ch-badge.todo { background: #e2e8f0; color: #334155; }
+  .ch-list { list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; }
+  .ch-note { font-size: 0.75rem; color: var(--text-muted); background: #f8fafc; padding: 6px 9px; border-left: 3px solid var(--teal); border-radius: 4px; }
+
+  .summary-box {
+    background: var(--card); border: 1.5px solid var(--navy); border-radius: var(--radius);
+    padding: 16px; box-shadow: var(--shadow);
+  }
+  .summary-pre {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 6px;
+    padding: 10px 12px; font-family: var(--font-mono); font-size: 0.77rem;
+    white-space: pre-wrap; margin: 10px 0; color: var(--text);
+  }
+
+  /* ===== TOOLTIP & TOAST ===== */
+  .chart-tooltip {
+    position: fixed; pointer-events: none;
+    background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+    font-family: var(--font-mono); font-size: 0.72rem;
+    padding: 6px 9px; border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    z-index: 200; display: none; white-space: nowrap;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: var(--navy); color: #fff;
+    padding: 10px 16px; border-radius: 8px;
+    font-size: 0.83rem; font-weight: 600;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    opacity: 0; transform: translateY(12px);
+    transition: all 0.24s ease; z-index: 300; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media print {
+    header { position: static; background: var(--navy) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tabs, .btn, .playbar, .toast, .chart-tooltip { display: none !important; }
+    body { background: #fff; }
+    .tab-panel { display: none !important; }
+    #tab-sfide { display: block !important; }
+    .card, .ch-card, .summary-box { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 16c2.5-8 5.5-8 8 0s5.5 8 8 0"/>
+        <path d="M2 8h4v4h4V8h4v4h4V8h4" stroke="#93c5fd" stroke-width="1.6"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Simulatore Modulo 1 — Classe 3ET1</h1>
+      <p>Sistemi Automatici | Prof. Nicola Di Giacomo — I.I.S. Ettore Majorana, Cesano Maderno</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="adc" role="tab">1. Segnali &amp; ADC</button>
+    <button class="tab-btn" data-tab="pse" role="tab">2. Linearità &amp; PSE</button>
+    <button class="tab-btn" data-tab="bin" role="tab">3. Binario, CA2 &amp; Codici</button>
+    <button class="tab-btn" data-tab="sfide" role="tab">4. Sfide Guidate</button>
+  </nav>
+</header>
+
+<main>
+  <!-- BANNER SFIDA ATTIVA -->
+  <div id="activeChallengeBanner" class="challenge-banner">
+    <div>
+      <strong id="cbTitle" style="color:var(--navy); font-size:0.88rem;">Sfida attiva</strong>
+      <div id="cbDesc" style="font-size:0.75rem; color:var(--text-muted);"></div>
+    </div>
+    <div class="cb-chips" id="cbChips"></div>
+    <button type="button" class="btn sm" id="cbCloseBtn">Chiudi sfida</button>
+  </div>
+
+  <!-- ==================== TAB 1: SEGNALI ANALOGICI, DIGITALI & ADC ==================== -->
+  <section id="tab-adc" class="tab-panel active">
+    <div class="lab-grid">
+      <aside class="sidebar">
+        <div class="card">
+          <div class="card-head"><h2>Sorgente &amp; Convertitore ADC</h2></div>
+          <div class="card-body">
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="sigWave">Segnale analogico u(t) [0–5 V]</label>
+              <select id="sigWave">
+                <option value="sine">Sinusoide sensore (0–5 V)</option>
+                <option value="ramp">Rampa lineare (trasduttore)</option>
+                <option value="dist">Segnale utile + Disturbo d(t) 50 Hz</option>
+              </select>
+            </div>
+
+            <div class="pid-box p">
+              <div class="ctrl-label">
+                <span style="color:var(--col-p);"><strong>Risoluzione n [bit]</strong></span>
+                <span id="adcBitsVal" style="font-family:var(--font-mono); font-weight:700;">3 bit</span>
+              </div>
+              <input type="range" id="adcBits" class="range-p" min="1" max="10" step="1" value="3">
+              <div class="btn-row" style="margin-top:6px;">
+                <button type="button" class="btn sm" data-bits="1">1 bit</button>
+                <button type="button" class="btn sm" data-bits="3">3 bit</button>
+                <button type="button" class="btn sm" data-bits="8">8 bit</button>
+                <button type="button" class="btn sm primary" data-bits="10">10 bit</button>
+              </div>
+            </div>
+
+            <div class="pid-box i">
+              <div class="ctrl-label">
+                <span style="color:var(--col-i);"><strong>Campioni / periodo N</strong></span>
+                <span id="adcSampVal" style="font-family:var(--font-mono); font-weight:700;">16</span>
+              </div>
+              <input type="range" id="adcSamp" class="range-i" min="4" max="48" step="1" value="16">
+            </div>
+
+            <label class="check-row">
+              <span>Mostra errore quantizzazione e<sub>q</sub>(t)</span>
+              <input type="checkbox" id="showQErr" checked>
+            </label>
+
+            <div class="info-pill">
+              Con <strong>n bit</strong> si rappresentano <strong>2ⁿ</strong> livelli da <strong>0</strong> a <strong>2ⁿ−1</strong>. Il passo minimo è <strong>ΔV = 5 / (2ⁿ−1)</strong>.
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-col">
+        <!-- Catena di acquisizione SVG + Ispettore -->
+        <div class="card">
+          <div class="card-head">
+            <h3>Catena di Acquisizione: Analogico &rarr; Tempo Discreto &rarr; Digitale</h3>
+            <span id="adcSvgTag" style="font-size:0.71rem; font-weight:700; color:var(--teal); font-family:var(--font-mono);">ADC 3 bit (8 livelli)</span>
+          </div>
+          <div style="padding:8px 6px 4px; background:#fff; overflow-x:auto;">
+            <svg id="adcSvg" viewBox="0 0 920 205" width="100%" style="min-width:620px; max-height:205px; display:block; margin:0 auto;"></svg>
+          </div>
+          <div id="adcInspPrompt" class="inspector-prompt">
+            🔍 <strong>Modalità Ispettore:</strong> clicca su un blocco (<em>u(t), Campionatore, Disturbo, Quantizzatore, Codificatore, y[k]</em>) per aprire la scheda formule.
+          </div>
+          <div id="adcInspPanel" class="inspector-panel hidden">
+            <div class="insp-head">
+              <div class="insp-title">
+                <span id="adcInspTitle">Ispettore</span>
+                <span id="adcInspBadge" class="insp-badge">Blocco</span>
+              </div>
+              <button type="button" id="adcInspClose" class="btn sm danger">× Chiudi</button>
+            </div>
+            <div id="adcInspBody" class="insp-grid"></div>
+          </div>
+        </div>
+
+        <!-- Playbar campionatore -->
+        <div class="playbar">
+          <button type="button" id="adcPlayBtn" class="btn primary">▶ Play</button>
+          <button type="button" id="adcPauseBtn" class="btn">❚❚ Pausa</button>
+          <button type="button" id="adcResetBtn" class="btn">↺ Reset</button>
+          <div class="scrubber-wrap">
+            <input type="range" id="adcScrubber" min="0" max="15" value="4">
+          </div>
+          <span id="adcSampleReadout" class="time-readout">Campione k = 4 / 16</span>
+        </div>
+
+        <!-- 5 KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card teal">
+            <div class="kpi-title">Livelli (2ⁿ)</div>
+            <div class="kpi-val" id="adcKpi1V">8</div>
+            <div class="kpi-sub" id="adcKpi1S">Codici: 0 .. 7</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Passo ΔV (LSB)</div>
+            <div class="kpi-val" id="adcKpi2V">0.714 V</div>
+            <div class="kpi-sub" id="adcKpi2S">5.0 V / 7</div>
+          </div>
+          <div class="kpi-card orange">
+            <div class="kpi-title">Tensione Campionata</div>
+            <div class="kpi-val" id="adcKpi3V">4.85 V</div>
+            <div class="kpi-sub" id="adcKpi3S">Quantizzata: 5.00 V</div>
+          </div>
+          <div class="kpi-card purple">
+            <div class="kpi-title">Parola Binaria ADC</div>
+            <div class="kpi-val" id="adcKpi4V">111₂</div>
+            <div class="kpi-sub" id="adcKpi4S">Decimale: 7</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-title">Errore Quant. e<sub>q</sub></div>
+            <div class="kpi-val" id="adcKpi5V">+0.150 V</div>
+            <div class="kpi-sub" id="adcKpi5S">Max teorico: ±0.357 V</div>
+          </div>
+        </div>
+
+        <!-- Oscilloscopio Canvas -->
+        <div class="card">
+          <div class="card-head">
+            <h3>Oscilloscopio: Segnale Analogico Continuo vs Digitale Quantizzato</h3>
+            <span style="font-size:0.72rem; color:var(--text-muted);">Passa il mouse sul grafico per leggere i valori esatti</span>
+          </div>
+          <div class="canvas-wrap" style="height:265px;">
+            <canvas id="adcCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: LINEARITÀ & PRINCIPIO SOVRAPPOSIZIONE (PSE) ==================== -->
+  <section id="tab-pse" class="tab-panel">
+    <div class="lab-grid">
+      <aside class="sidebar">
+        <div class="card">
+          <div class="card-head"><h2>Rete Lineare a Due Generatori</h2></div>
+          <div class="card-body">
+            <div class="ctrl-group">
+              <span class="ctrl-label">Regime di analisi (PSE)</span>
+              <div class="btn-row" id="pseModeRow">
+                <button type="button" class="btn sm primary" data-pse="both">Completo (E₁+E₂)</button>
+                <button type="button" class="btn sm" data-pse="e1">Solo E₁ (E₂=0)</button>
+                <button type="button" class="btn sm" data-pse="e2">Solo E₂ (E₁=0)</button>
+              </div>
+            </div>
+
+            <div class="pid-box p">
+              <div class="ctrl-label"><span style="color:var(--col-p);"><strong>Generatore E₁ [V]</strong></span><span id="pseE1Val" style="font-family:var(--font-mono)">12 V</span></div>
+              <div class="slider-row">
+                <input type="range" id="pseE1" class="range-p" min="-24" max="24" step="1" value="12">
+                <input type="number" id="pseE1Num" class="num-in" value="12" step="1">
+              </div>
+            </div>
+
+            <div class="pid-box d">
+              <div class="ctrl-label"><span style="color:var(--col-d);"><strong>Generatore E₂ [V]</strong></span><span id="pseE2Val" style="font-family:var(--font-mono)">6 V</span></div>
+              <div class="slider-row">
+                <input type="range" id="pseE2" class="range-d" min="-24" max="24" step="1" value="6">
+                <input type="number" id="pseE2Num" class="num-in" value="6" step="1">
+              </div>
+            </div>
+
+            <div class="sub-panel">
+              <div class="ctrl-group">
+                <div class="ctrl-label"><span>Resistore R₁ [Ω]</span><span id="pseR1Val" style="font-family:var(--font-mono)">100 Ω</span></div>
+                <input type="range" id="pseR1" min="20" max="500" step="10" value="100">
+              </div>
+              <div class="ctrl-group">
+                <div class="ctrl-label"><span>Resistore R₂ [Ω]</span><span id="pseR2Val" style="font-family:var(--font-mono)">100 Ω</span></div>
+                <input type="range" id="pseR2" min="20" max="500" step="10" value="100">
+              </div>
+              <div class="ctrl-group">
+                <div class="ctrl-label"><span>Carico centrale R₃ [Ω]</span><span id="pseR3Val" style="font-family:var(--font-mono)">50 Ω</span></div>
+                <input type="range" id="pseR3" min="10" max="500" step="10" value="50">
+              </div>
+            </div>
+
+            <div class="info-pill">
+              Spegnere un generatore ideale di tensione significa sostituirlo con un <strong>cortocircuito (0 V)</strong>.
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-col">
+        <!-- Circuito Elettrico SVG + Ispettore -->
+        <div class="card">
+          <div class="card-head">
+            <h3>Circuito Lineare Bilaterale — Verifica del Principio di Sovrapposizione</h3>
+            <span id="pseSvgTag" style="font-size:0.71rem; font-weight:700; color:var(--teal); font-family:var(--font-mono);">Circuito Completo (E₁ + E₂)</span>
+          </div>
+          <div style="padding:8px 6px 4px; background:#fff; overflow-x:auto;">
+            <svg id="pseSvg" viewBox="0 0 920 215" width="100%" style="min-width:620px; max-height:215px; display:block; margin:0 auto;"></svg>
+          </div>
+          <div id="pseInspPrompt" class="inspector-prompt">
+            🔍 <strong>Modalità Ispettore:</strong> clicca su un componente del circuito (<em>E₁, E₂, R₁, R₂, R₃</em>) per visualizzare la formula di Millman e le regole di spegnimento.
+          </div>
+          <div id="pseInspPanel" class="inspector-panel hidden">
+            <div class="insp-head">
+              <div class="insp-title">
+                <span id="pseInspTitle">Ispettore Circuito</span>
+                <span id="pseInspBadge" class="insp-badge">Componente</span>
+              </div>
+              <button type="button" id="pseInspClose" class="btn sm danger">× Chiudi</button>
+            </div>
+            <div id="pseInspBody" class="insp-grid"></div>
+          </div>
+        </div>
+
+        <!-- 5 KPI Cards PSE -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-title">Effetto 1: I₃' (Solo E₁)</div>
+            <div class="kpi-val" id="pseKpi1V">60.00 mA</div>
+            <div class="kpi-sub" id="pseKpi1S">V_A' = 3.00 V</div>
+          </div>
+          <div class="kpi-card orange">
+            <div class="kpi-title">Effetto 2: I₃'' (Solo E₂)</div>
+            <div class="kpi-val" id="pseKpi2V">30.00 mA</div>
+            <div class="kpi-sub" id="pseKpi2S">V_A'' = 1.50 V</div>
+          </div>
+          <div class="kpi-card teal">
+            <div class="kpi-title">Somma I₃' + I₃''</div>
+            <div class="kpi-val" id="pseKpi3V">90.00 mA</div>
+            <div class="kpi-sub">Sovrapposizione effetti</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-title">Corrente Reale I₃</div>
+            <div class="kpi-val" id="pseKpi4V">90.00 mA</div>
+            <div class="kpi-sub" id="pseKpi4S">V_A = 4.50 V</div>
+          </div>
+          <div class="kpi-card red">
+            <div class="kpi-title">Potenza su R₃ (Non lin.)</div>
+            <div class="kpi-val" id="pseKpi5V">405.0 mW</div>
+            <div class="kpi-sub" id="pseKpi5S">P' + P'' = 225.0 mW ≠ P!</div>
+          </div>
+        </div>
+
+        <!-- Tabella verifica PSE + Controesempio Potenza -->
+        <div class="card">
+          <div class="card-head">
+            <h3>Tabella di Verifica Numerica: Corrente Lineare vs Potenza Quadratica</h3>
+            <span style="font-size:0.72rem; font-weight:700; color:var(--col-i);">I₃ = I₃' + I₃'' (VERO) | P₃ ≠ P₃' + P₃'' (FALSO)</span>
+          </div>
+          <div class="card-body" id="pseTableBody"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: BINARIO, CA2, HEX, BCD, GRAY & ASCII ==================== -->
+  <section id="tab-bin" class="tab-panel">
+    <div class="lab-grid">
+      <aside class="sidebar">
+        <div class="card">
+          <div class="card-head"><h2>Sistemi di Numerazione &amp; ALU</h2></div>
+          <div class="card-body">
+            <div class="ctrl-group">
+              <span class="ctrl-label">Modalità operativa</span>
+              <div class="seg-toggle" id="binModeToggle">
+                <button type="button" data-bmode="conv" class="active">Codici (0..255)</button>
+                <button type="button" data-bmode="ca2">Aritmetica CA2</button>
+              </div>
+            </div>
+
+            <!-- Controlli Convertitore -->
+            <div id="binConvControls">
+              <div class="pid-box p">
+                <div class="ctrl-label">
+                  <span style="color:var(--col-p);"><strong>Valore Decimale (0–255)</strong></span>
+                  <span class="tag-meta" style="background:#dbeafe; color:var(--col-p);">1 Byte</span>
+                </div>
+                <div class="slider-row">
+                  <input type="range" id="byteSlider" class="range-p" min="0" max="255" step="1" value="25">
+                  <input type="number" id="byteNum" class="num-in" min="0" max="255" value="25">
+                </div>
+                <div class="btn-row" style="margin-top:8px;">
+                  <button type="button" class="btn sm" data-bval="0">0</button>
+                  <button type="button" class="btn sm" data-bval="25">25</button>
+                  <button type="button" class="btn sm" data-bval="73">73 (BCD)</button>
+                  <button type="button" class="btn sm" data-bval="79">79 ('O')</button>
+                  <button type="button" class="btn sm" data-bval="255">255 (0xFF)</button>
+                  <button type="button" class="btn sm primary" id="btnRandByte">Casuale</button>
+                </div>
+              </div>
+
+              <!-- Mini visualizzatori industriali: Display 7-segmenti BCD & Encoder Gray -->
+              <div class="sub-panel">
+                <div style="font-size:0.75rem; font-weight:700; color:var(--navy); margin-bottom:6px;">Applicazioni Industriali Live:</div>
+                <div style="display:flex; align-items:center; justify-content:space-around; gap:8px;">
+                  <div style="text-align:center;">
+                    <svg id="sevenSegSvg" width="68" height="96" viewBox="0 0 70 100"></svg>
+                    <div id="sevenSegLbl" style="font-size:0.68rem; font-family:var(--font-mono); color:var(--text-muted);">Display BCD</div>
+                  </div>
+                  <div style="text-align:center;">
+                    <svg id="grayWheelSvg" width="92" height="96" viewBox="0 0 100 100"></svg>
+                    <div id="grayWheelLbl" style="font-size:0.68rem; font-family:var(--font-mono); color:var(--text-muted);">Encoder Gray</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Controlli Aritmetica CA2 -->
+            <div id="binCa2Controls" class="hidden">
+              <div class="pid-box p">
+                <div class="ctrl-label"><span style="color:var(--col-p);"><strong>Operando A (−128..+127)</strong></span></div>
+                <div class="slider-row">
+                  <input type="range" id="ca2ASlider" class="range-p" min="-128" max="127" value="25">
+                  <input type="number" id="ca2ANum" class="num-in" min="-128" max="127" value="25">
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <span class="ctrl-label">Operazione ALU (8 bit)</span>
+                <div class="seg-toggle" id="ca2OpToggle">
+                  <button type="button" data-op="add">Somma (A + B)</button>
+                  <button type="button" data-op="sub" class="active">Sottraz. (A − B)</button>
+                </div>
+              </div>
+
+              <div class="pid-box d">
+                <div class="ctrl-label"><span style="color:var(--col-d);"><strong>Operando B (−128..+127)</strong></span></div>
+                <div class="slider-row">
+                  <input type="range" id="ca2BSlider" class="range-d" min="-128" max="127" value="12">
+                  <input type="number" id="ca2BNum" class="num-in" min="-128" max="127" value="12">
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <span class="ctrl-label">Preset didattici</span>
+                <div class="btn-row">
+                  <button type="button" class="btn sm danger" id="btnCa2Ovf">Overflow (90 + 50)</button>
+                  <button type="button" class="btn sm" id="btnCa2Neg">Ris. Negativo (12 − 25)</button>
+                  <button type="button" class="btn sm primary" id="btnCa2Pos">Carry scartato (25 − 12)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-col">
+        <!-- Registro a 8 bit cliccabile -->
+        <div class="card">
+          <div class="card-head">
+            <h3 id="bitBankTitle">Registro a 8 Bit (1 Byte) — Clicca sui bit per commutarli</h3>
+            <span id="bitBankModeTag" style="font-size:0.71rem; font-weight:700; color:var(--teal); font-family:var(--font-mono);">Binario Puro: 0 .. 255</span>
+          </div>
+          <div class="card-body">
+            <div class="bit-bank" id="bitBank"></div>
+          </div>
+        </div>
+
+        <!-- 5 KPI Cards Codifiche -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-title">Binario Puro (Base 2)</div>
+            <div class="kpi-val" id="kpiBin">00011001₂</div>
+            <div class="kpi-sub" id="kpiBinSub">Unsigned: 25</div>
+          </div>
+          <div class="kpi-card teal">
+            <div class="kpi-title">Esadecimale (Base 16)</div>
+            <div class="kpi-val" id="kpiHex">19₁₆</div>
+            <div class="kpi-sub" id="kpiHexSub">Notazione C: 0x19</div>
+          </div>
+          <div class="kpi-card orange">
+            <div class="kpi-title">Codice BCD (8421)</div>
+            <div class="kpi-val" id="kpiBcd">0010 0101</div>
+            <div class="kpi-sub">4 bit per cifra dec.</div>
+          </div>
+          <div class="kpi-card purple">
+            <div class="kpi-title">Codice Gray (Encoder)</div>
+            <div class="kpi-val" id="kpiGray">00010101</div>
+            <div class="kpi-sub">Distanza unitaria (1 bit)</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-title">CA2 Signed / ASCII</div>
+            <div class="kpi-val" id="kpiSigned">+25</div>
+            <div class="kpi-sub" id="kpiAsciiSub">ASCII: ctrl (25)</div>
+          </div>
+        </div>
+
+        <!-- Svolgimento Passo-Passo Convertitore -->
+        <div id="convDetailGrid" class="two-col">
+          <div class="card">
+            <div class="card-head"><h3>Metodo dei Pesi (2ⁿ) &amp; Raggruppamento Hex</h3></div>
+            <div class="card-body" id="weightsDetailBody"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Algoritmo delle Divisioni Successive per 2</h3></div>
+            <div class="card-body" id="divisionsDetailBody"></div>
+          </div>
+        </div>
+
+        <!-- Svolgimento Passo-Passo CA2 -->
+        <div id="ca2DetailGrid" class="two-col hidden">
+          <div class="card">
+            <div class="card-head"><h3>Codifica Operandi &amp; Calcolo CA2(B)</h3></div>
+            <div class="card-body" id="ca2LeftBody"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Addizione in Colonna &amp; Rilevamento Overflow</h3></div>
+            <div class="card-body" id="ca2RightBody"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: SFIDE GUIDATE MODULO 1 ==================== -->
+  <section id="tab-sfide" class="tab-panel">
+    <div class="challenges-grid" id="challengesGrid"></div>
+
+    <div class="summary-box">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+        <h2 style="font-size:1.0rem; color:var(--navy);">Riepilogo Studente — Modulo 1 (Classe 3ET1)</h2>
+        <div class="btn-row">
+          <button type="button" id="btnCopySummary" class="btn primary">Copia testo</button>
+          <button type="button" id="btnPrintSummary" class="btn navy">Stampa / Salva PDF</button>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <label style="font-size:0.82rem; font-weight:600;">
+          Nome e Cognome:
+          <input type="text" id="studentName" placeholder="Es. Marco Bianchi" style="width:220px; margin-left:4px;">
+        </label>
+        <label style="font-size:0.82rem; font-weight:600;">
+          Classe:
+          <input type="text" id="studentClass" value="3ET1" style="width:90px; margin-left:4px;">
+        </label>
+      </div>
+      <pre id="summaryPre" class="summary-pre"></pre>
+    </div>
+  </section>
+</main>
+
+<div id="chartTooltip" class="chart-tooltip"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const fmt = (v, d = 2) => Number.isFinite(v) ? v.toFixed(d) : '∞';
+  const frac = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+  const mv = s => `<span class="mv">${s}</span>`;
+  const toU8 = n => ((n % 256) + 256) % 256;
+  const fromS8 = u8 => u8 >= 128 ? u8 - 256 : u8;
+  const bin8 = u8 => u8.toString(2).padStart(8, '0');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  function setupCanvas(canvas) {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(120, Math.floor(rect.width));
+    const h = Math.max(80, Math.floor(rect.height));
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  /* ===== STATO GLOBALE ===== */
+  const state = {
+    tab: 'adc',
+    // Tab 1: ADC
+    sigWave: 'sine',
+    adcBits: 3,
+    adcSamp: 16,
+    showQErr: true,
+    adcSampleIdx: 4,
+    adcPlaying: false,
+    adcInspKey: null,
+    // Tab 2: PSE
+    pseMode: 'both',
+    pseE1: 12, pseE2: 6, pseR1: 100, pseR2: 100, pseR3: 50,
+    pseInspKey: null,
+    // Tab 3: Binario & CA2
+    binMode: 'conv',
+    byteVal: 25,
+    ca2A: 25, ca2B: 12, ca2Op: 'sub',
+    // Tab 4: Sfide
+    activeChallengeId: null,
+    completedChallenges: {}
+  };
+
+  function switchTab(tabId) {
+    state.tab = tabId;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabId}`));
+    requestAnimationFrame(() => {
+      if (tabId === 'adc') renderAdcAll();
+      if (tabId === 'pse') renderPseAll();
+      if (tabId === 'bin') renderBinAll();
+      if (tabId === 'sfide') updateChallengesUI();
+    });
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  /* =========================================================================
+   * TAB 1: SEGNALI ANALOGICI, DIGITALI & QUANTIZZAZIONE ADC
+   * ========================================================================= */
+  function sigValueAt(tNorm) {
+    if (state.sigWave === 'sine') return 2.5 + 2.35 * Math.sin(2 * Math.PI * tNorm);
+    if (state.sigWave === 'ramp') return 5.0 * tNorm;
+    return clamp(2.5 + 1.8 * Math.sin(2 * Math.PI * tNorm) + 0.42 * Math.sin(2 * Math.PI * 11 * tNorm), 0, 5);
+  }
+
+  let adcChartMeta = null;
+
+  function renderAdcSvg() {
+    const svg = $('adcSvg');
+    const sel = k => `svg-clickable${state.adcInspKey === k ? ' svg-selected' : ''}`;
+    const N = state.adcSamp;
+    const k = clamp(state.adcSampleIdx, 0, N - 1);
+    const vRaw = sigValueAt(k / N);
+    const levels = Math.pow(2, state.adcBits);
+    const maxCode = levels - 1;
+    const stepV = 5.0 / maxCode;
+    const code = clamp(Math.round(vRaw / stepV), 0, maxCode);
+    const vQuant = code * stepV;
+    const binStr = code.toString(2).padStart(state.adcBits, '0');
+
+    $('adcSvgTag').textContent = `ADC ${state.adcBits} bit (${levels} livelli)`;
+
+    svg.innerHTML = `
+      <defs>
+        <marker id="aArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#0f172a"/></marker>
+        <marker id="aArrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#003264"/></marker>
+        <marker id="aArrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#b90000"/></marker>
+      </defs>
+
+      <g class="${sel('u_in')}" data-adcinsp="u_in">
+        <line class="hl-line" x1="18" y1="112" x2="112" y2="112" stroke="#003264" stroke-width="2.4" marker-end="url(#aArrB)"/>
+        <rect class="pill-bg" x="26" y="82" width="76" height="20" rx="10" fill="#e8f1fb" stroke="#003264" stroke-width="1.2"/>
+        <text x="64" y="96" text-anchor="middle" font-size="10" font-weight="800" fill="#003264">u(t) [0–5V]</text>
+        <text x="64" y="131" text-anchor="middle" font-size="9.5" font-weight="700" font-family="monospace" fill="#003264">${fmt(vRaw,2)} V</text>
+      </g>
+
+      <g class="${sel('sh')}" data-adcinsp="sh">
+        <rect class="hl-target" x="116" y="72" width="155" height="80" rx="8" fill="#e8f1fb" stroke="#005abe" stroke-width="2.3"/>
+        <text x="193" y="96" text-anchor="middle" font-size="11.5" font-weight="800" fill="#005abe">1. Campionatore</text>
+        <text x="193" y="114" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0f172a">Sample &amp; Hold</text>
+        <text x="193" y="132" text-anchor="middle" font-size="8.8" font-family="monospace" fill="#475569">Tempo Discreto (k=${k})</text>
+      </g>
+
+      <g class="${sel('dist')}" data-adcinsp="dist">
+        <line class="hl-line" x1="193" y1="22" x2="193" y2="68" stroke="${state.sigWave==='dist'?'#b90000':'#94a3b8'}" stroke-width="2" stroke-dasharray="${state.sigWave==='dist'?'':'3 2'}" marker-end="url(#${state.sigWave==='dist'?'aArrR':'aArr'})"/>
+        <rect class="pill-bg" x="135" y="3" width="116" height="19" rx="9" fill="${state.sigWave==='dist'?'#fbeaea':'#f1f5f9'}" stroke="${state.sigWave==='dist'?'#b90000':'#94a3b8'}" stroke-width="1.1"/>
+        <text x="193" y="16" text-anchor="middle" font-size="9" font-weight="800" fill="${state.sigWave==='dist'?'#b90000':'#475569'}">Disturbo d(t)</text>
+      </g>
+
+      <line x1="271" y1="112" x2="352" y2="112" stroke="#0f172a" stroke-width="2.2" marker-end="url(#aArr)"/>
+      <text x="311" y="103" text-anchor="middle" font-size="9" font-family="monospace" fill="#475569">u[k]</text>
+
+      <g class="${sel('quant')}" data-adcinsp="quant">
+        <rect class="hl-target" x="356" y="72" width="175" height="80" rx="8" fill="#fcf0e6" stroke="#d25f00" stroke-width="2.3"/>
+        <text x="443" y="96" text-anchor="middle" font-size="11.5" font-weight="800" fill="#d25f00">2. Quantizzatore</text>
+        <text x="443" y="114" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0f172a">2ⁿ = ${levels} livelli</text>
+        <text x="443" y="132" text-anchor="middle" font-size="8.8" font-family="monospace" fill="#475569">Passo ΔV = ${fmt(stepV,3)} V</text>
+      </g>
+
+      <line x1="531" y1="112" x2="612" y2="112" stroke="#0f172a" stroke-width="2.2" marker-end="url(#aArr)"/>
+      <text x="571" y="103" text-anchor="middle" font-size="9" font-family="monospace" fill="#d25f00">${fmt(vQuant,2)}V</text>
+
+      <g class="${sel('coder')}" data-adcinsp="coder">
+        <rect class="hl-target" x="616" y="72" width="165" height="80" rx="8" fill="#e6f5ed" stroke="#008746" stroke-width="2.3"/>
+        <text x="698" y="96" text-anchor="middle" font-size="11.5" font-weight="800" fill="#008746">3. Codificatore</text>
+        <text x="698" y="114" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0f172a">Parola a ${state.adcBits} bit</text>
+        <text x="698" y="132" text-anchor="middle" font-size="9" font-family="monospace" fill="#008746">Codice = ${code}</text>
+      </g>
+
+      <g class="${sel('y_out')}" data-adcinsp="y_out">
+        <line class="hl-line" x1="781" y1="112" x2="896" y2="112" stroke="#003264" stroke-width="2.5" marker-end="url(#aArrB)"/>
+        <rect class="pill-bg" x="795" y="82" width="90" height="20" rx="10" fill="#e6f5ed" stroke="#008746" stroke-width="1.2"/>
+        <text x="840" y="96" text-anchor="middle" font-size="9.5" font-weight="800" fill="#008746">y[k] (Digitale)</text>
+        <text x="840" y="131" text-anchor="middle" font-size="9.5" font-weight="800" font-family="monospace" fill="#003264">${binStr}₂</text>
+      </g>
+    `;
+  }
+
+  function renderAdcInspector() {
+    const k = state.adcInspKey;
+    if (!k) {
+      $('adcInspPrompt').classList.remove('hidden');
+      $('adcInspPanel').classList.add('hidden');
+      return;
+    }
+    $('adcInspPrompt').classList.add('hidden');
+    $('adcInspPanel').classList.remove('hidden');
+
+    const levels = Math.pow(2, state.adcBits);
+    const maxCode = levels - 1;
+    const stepV = 5.0 / maxCode;
+    const idx = clamp(state.adcSampleIdx, 0, state.adcSamp - 1);
+    const vRaw = sigValueAt(idx / state.adcSamp);
+    const code = clamp(Math.round(vRaw / stepV), 0, maxCode);
+    const vQuant = code * stepV;
+
+    const info = {
+      u_in: ['Ingresso Analogico u(t)', 'Grandezza Continua',
+        'Segnale continuo nel tempo e nelle ampiezze: può assumere infiniti valori intermedi tra 0 V e 5 V.',
+        `${mv('u')}(${mv('t')}) ∈ [0 ; 5] V`,
+        `Al campione k=${idx}: u = ${fmt(vRaw,3)} V`,
+        'La natura è analogica: temperatura, pressione e velocità variano senza salti.'],
+      sh: ['1. Campionatore (Sample & Hold)', 'Tempo Discreto',
+        'Preleva istantanee del segnale analogico a intervalli regolari Tc = T / N e le mantiene stabili per la conversione.',
+        `${mv('u')}[${mv('k')}] = ${mv('u')}(${mv('k')}·${mv('T')}<sub>c</sub>)`,
+        `N = ${state.adcSamp} campioni/periodo (k = 0..${state.adcSamp - 1})`,
+        'Aumentando N la forma d’onda campionata segue molto meglio il segnale originale.'],
+      dist: ['Disturbo d(t)', 'Variabile Indesiderata',
+        'Segnale esterno parassita che altera l’uscita o la misura senza che noi lo vogliamo (es. disturbo di rete 50 Hz).',
+        `${mv('u')}<sub>tot</sub>(${mv('t')}) = ${mv('u')}(${mv('t')}) + ${mv('d')}(${mv('t')})`,
+        state.sigWave === 'dist' ? 'Attivo: disturbo a 50 Hz sovrapposto' : 'Disattivato (segnale pulito)',
+        'Uno dei grandi vantaggi dei segnali digitali è la maggiore immunità ai piccoli disturbi.'],
+      quant: ['2. Quantizzatore a n bit', 'Ampiezze Discrete',
+        `Suddivide l’intervallo [0, 5 V] in 2ⁿ = ${levels} livelli equispaziati, arrotondando il campione al livello più vicino.`,
+        `Δ${mv('V')} = ${frac('5 V', '2<sup>n</sup> − 1')}`,
+        `ΔV = 5 / ${maxCode} = ${fmt(stepV,4)} V`,
+        `L’errore massimo di quantizzazione non supera mai ±ΔV/2 = ±${fmt(stepV/2,4)} V.`],
+      coder: ['3. Codificatore Binario', 'Base 2',
+        `Converte l’indice del livello quantizzato nel corrispondente numero binario puro su ${state.adcBits} bit.`,
+        `${mv('codice')} = round(${frac(`${mv('u')}[${mv('k')}]`, `Δ${mv('V')}`)})`,
+        `round(${fmt(vRaw,3)} / ${fmt(stepV,3)}) = ${code}`,
+        `Parola binaria emessa: ${code.toString(2).padStart(state.adcBits, '0')}₂.`],
+      y_out: ['Uscita Digitale y[k]', 'Dato Numerico',
+        'Sequenza di bit pronta per essere elaborata da un calcolatore, un PLC o un microcontrollore.',
+        `${mv('y')}[${mv('k')}] ∈ {0, 1, …, 2<sup>n</sup>−1}`,
+        `y[${idx}] = ${code}₁₀ = ${code.toString(2).padStart(state.adcBits, '0')}₂`,
+        `Valore ricostruito: ${code} · ${fmt(stepV,3)} = ${fmt(vQuant,3)} V.`]
+    }[k];
+
+    if (!info) return;
+    $('adcInspTitle').textContent = info[0];
+    $('adcInspBadge').textContent = info[1];
+    $('adcInspBody').innerHTML = `
+      <div class="insp-card"><h4>1. Definizione &amp; Ruolo</h4><p>${info[2]}</p></div>
+      <div class="insp-card"><h4>2. Relazione Matematica</h4><div class="math-block"><span class="math">${info[3]}</span></div></div>
+      <div class="insp-card"><h4>3. Valore Corrente (Live)</h4><p style="font-family:var(--font-mono); font-size:0.79rem;">${info[4]}</p></div>
+      <div class="insp-card"><h4>4. Nota Tecnica</h4><p>${info[5]}</p></div>
+    `;
+  }
+
+  function renderAdcAll() {
+    renderAdcSvg();
+    renderAdcInspector();
+
+    const n = state.adcBits, N = state.adcSamp;
+    const levels = Math.pow(2, n), maxCode = levels - 1;
+    const stepV = 5.0 / maxCode;
+    const k = clamp(state.adcSampleIdx, 0, N - 1);
+    const vRaw = sigValueAt(k / N);
+    const code = clamp(Math.round(vRaw / stepV), 0, maxCode);
+    const vQuant = code * stepV;
+    const qErr = vQuant - vRaw;
+    const binStr = code.toString(2).padStart(n, '0');
+
+    $('adcScrubber').max = N - 1;
+    $('adcScrubber').value = k;
+    $('adcSampleReadout').textContent = `Campione k = ${k} / ${N}`;
+
+    $('adcKpi1V').textContent = levels;
+    $('adcKpi1S').textContent = `Codici: 0 .. ${maxCode}`;
+    $('adcKpi2V').textContent = `${fmt(stepV, 3)} V`;
+    $('adcKpi2S').textContent = `5.0 V / ${maxCode}`;
+    $('adcKpi3V').textContent = `${fmt(vRaw, 2)} V`;
+    $('adcKpi3S').textContent = `Quantizzata: ${fmt(vQuant, 2)} V`;
+    $('adcKpi4V').textContent = `${binStr}₂`;
+    $('adcKpi4S').textContent = `Decimale: ${code}`;
+    $('adcKpi5V').textContent = `${qErr >= 0 ? '+' : ''}${fmt(qErr, 3)} V`;
+    $('adcKpi5S').textContent = `Max teorico: ±${fmt(stepV / 2, 3)} V`;
+
+    // Grafico HiDPI
+    const { ctx, w, h } = setupCanvas($('adcCanvas'));
+    const pad = { l: 48, r: 18, t: 16, b: 24 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#fff'; ctx.fillRect(pad.l, pad.t, pw, ph);
+
+    ctx.font = '10px ui-monospace, monospace';
+    for (let lv = 0; lv <= maxCode; lv++) {
+      const v = lv * stepV;
+      const y = pad.t + ph - (v / 5.0) * ph;
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      if (levels <= 16 || lv % Math.ceil(levels / 8) === 0 || lv === maxCode) {
+        ctx.fillStyle = '#475569'; ctx.textAlign = 'right';
+        ctx.fillText(`${v.toFixed(1)}V`, pad.l - 6, y + 3.5);
+      }
+    }
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2; ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+    // Curva analogica continua
+    ctx.strokeStyle = '#005abe'; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let i = 0; i <= 240; i++) {
+      const tn = i / 240;
+      const x = pad.l + tn * pw;
+      const y = pad.t + ph - (sigValueAt(tn) / 5.0) * ph;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Segnale quantizzato a gradini + errore e_q
+    ctx.strokeStyle = '#d25f00'; ctx.lineWidth = 2.1; ctx.beginPath();
+    for (let s = 0; s < N; s++) {
+      const t0 = s / N, t1 = (s + 1) / N;
+      const vr = sigValueAt(t0);
+      const c = clamp(Math.round(vr / stepV), 0, maxCode);
+      const vq = c * stepV;
+      const x0 = pad.l + t0 * pw, x1 = pad.l + t1 * pw;
+      const yq = pad.t + ph - (vq / 5.0) * ph;
+      const yr = pad.t + ph - (vr / 5.0) * ph;
+      if (s === 0) ctx.moveTo(x0, yq); else ctx.lineTo(x0, yq);
+      ctx.lineTo(x1, yq);
+      if (state.showQErr) {
+        ctx.save(); ctx.strokeStyle = 'rgba(185,0,0,0.5)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(x0, yr); ctx.lineTo(x0, yq); ctx.stroke(); ctx.restore();
+      }
+    }
+    ctx.stroke();
+
+    for (let s = 0; s < N; s++) {
+      const t0 = s / N;
+      const vr = sigValueAt(t0);
+      const c = clamp(Math.round(vr / stepV), 0, maxCode);
+      const x0 = pad.l + t0 * pw;
+      const yq = pad.t + ph - ((c * stepV) / 5.0) * ph;
+      ctx.fillStyle = s === k ? '#008746' : '#d25f00';
+      ctx.beginPath(); ctx.arc(x0, yq, s === k ? 5.5 : 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const xk = pad.l + (k / N) * pw;
+    ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#008746'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(xk, pad.t); ctx.lineTo(xk, pad.t + ph); ctx.stroke(); ctx.restore();
+    adcChartMeta = { pad, w, h, N, stepV, maxCode };
+    updateChallengesUI();
+  }
+
+  /* =========================================================================
+   * TAB 2: LINEARITÀ & PRINCIPIO DI SOVRAPPOSIZIONE DEGLI EFFETTI (PSE)
+   * ========================================================================= */
+  function renderPseAll() {
+    const E1 = state.pseE1, E2 = state.pseE2;
+    const R1 = state.pseR1, R2 = state.pseR2, R3 = state.pseR3;
+    const Gtot = (1 / R1) + (1 / R2) + (1 / R3);
+
+    const VA_full = ((E1 / R1) + (E2 / R2)) / Gtot;
+    const I3_full = VA_full / R3;
+    const P3_full = R3 * I3_full * I3_full;
+
+    const VA_1 = (E1 / R1) / Gtot;
+    const I3_1 = VA_1 / R3;
+    const P3_1 = R3 * I3_1 * I3_1;
+
+    const VA_2 = (E2 / R2) / Gtot;
+    const I3_2 = VA_2 / R3;
+    const P3_2 = R3 * I3_2 * I3_2;
+
+    const act1 = state.pseMode === 'both' || state.pseMode === 'e1';
+    const act2 = state.pseMode === 'both' || state.pseMode === 'e2';
+    const VA_now = act1 && act2 ? VA_full : (act1 ? VA_1 : VA_2);
+    const I3_now = VA_now / R3;
+
+    $('pseSvgTag').textContent = state.pseMode === 'both' ? 'Circuito Completo (E₁ + E₂)' : (state.pseMode === 'e1' ? 'Effetto 1: Solo E₁ (E₂ cortocircuitato)' : 'Effetto 2: Solo E₂ (E₁ cortocircuitato)');
+
+    const sel = k => `svg-clickable${state.pseInspKey === k ? ' svg-selected' : ''}`;
+    $('pseSvg').innerHTML = `
+      <defs>
+        <marker id="pArrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#008746"/></marker>
+      </defs>
+      <line x1="150" y1="36" x2="770" y2="36" stroke="#334155" stroke-width="2.4"/>
+      <line x1="150" y1="184" x2="770" y2="184" stroke="#334155" stroke-width="2.4"/>
+
+      <g class="${sel('e1')}" data-pseinsp="e1">
+        <line x1="150" y1="36" x2="150" y2="80" stroke="#334155" stroke-width="2.4"/>
+        <line x1="150" y1="140" x2="150" y2="184" stroke="#334155" stroke-width="2.4"/>
+        ${act1 ? `
+          <circle class="hl-target" cx="150" cy="110" r="28" fill="#e8f1fb" stroke="#005abe" stroke-width="2.5"/>
+          <text x="150" y="106" text-anchor="middle" font-size="12" font-weight="800" fill="#005abe">E₁</text>
+          <text x="150" y="122" text-anchor="middle" font-size="10.5" font-weight="700" font-family="monospace" fill="#0f172a">${E1} V</text>
+          <text x="112" y="84" font-size="14" font-weight="800" fill="#b90000">+</text>
+        ` : `
+          <line class="hl-line" x1="150" y1="80" x2="150" y2="140" stroke="#b90000" stroke-width="4.5"/>
+          <rect class="pill-bg" x="52" y="99" width="86" height="22" rx="11" fill="#fbeaea" stroke="#b90000" stroke-width="1.2"/>
+          <text x="95" y="113" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b90000">E₁ = 0 (Corto)</text>
+        `}
+      </g>
+
+      <g class="${sel('r1')}" data-pseinsp="r1">
+        <rect class="hl-target" x="245" y="21" width="110" height="30" rx="5" fill="#fcf0e6" stroke="#d25f00" stroke-width="2.3"/>
+        <text x="300" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#7c2d12">R₁ = ${R1} Ω</text>
+      </g>
+
+      <g class="${sel('r3')}" data-pseinsp="r3">
+        <circle cx="460" cy="36" r="5" fill="#003264"/>
+        <text x="460" y="22" text-anchor="middle" font-size="10.5" font-weight="800" fill="#003264">Nodo A (${fmt(VA_now,2)} V)</text>
+        <line x1="460" y1="36" x2="460" y2="74" stroke="#334155" stroke-width="2.4"/>
+        <rect class="hl-target" x="438" y="74" width="44" height="72" rx="5" fill="#e6f5ed" stroke="#008746" stroke-width="2.4"/>
+        <text x="460" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#008746">R₃</text>
+        <text x="460" y="122" text-anchor="middle" font-size="10" font-family="monospace" fill="#0f172a">${R3} Ω</text>
+        <line x1="460" y1="146" x2="460" y2="184" stroke="#334155" stroke-width="2.4"/>
+        <circle cx="460" cy="184" r="5" fill="#003264"/>
+        <line x1="504" y1="78" x2="504" y2="142" stroke="#008746" stroke-width="2.6" marker-end="url(#pArrG)"/>
+        <text x="514" y="114" font-size="11.5" font-weight="800" font-family="monospace" fill="#008746">I₃ = ${fmt(I3_now*1000, 2)} mA</text>
+      </g>
+
+      <g class="${sel('r2')}" data-pseinsp="r2">
+        <rect class="hl-target" x="565" y="21" width="110" height="30" rx="5" fill="#fcf0e6" stroke="#d25f00" stroke-width="2.3"/>
+        <text x="620" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#7c2d12">R₂ = ${R2} Ω</text>
+      </g>
+
+      <g class="${sel('e2')}" data-pseinsp="e2">
+        <line x1="770" y1="36" x2="770" y2="80" stroke="#334155" stroke-width="2.4"/>
+        <line x1="770" y1="140" x2="770" y2="184" stroke="#334155" stroke-width="2.4"/>
+        ${act2 ? `
+          <circle class="hl-target" cx="770" cy="110" r="28" fill="#e8f1fb" stroke="#005abe" stroke-width="2.5"/>
+          <text x="770" y="106" text-anchor="middle" font-size="12" font-weight="800" fill="#005abe">E₂</text>
+          <text x="770" y="122" text-anchor="middle" font-size="10.5" font-weight="700" font-family="monospace" fill="#0f172a">${E2} V</text>
+          <text x="802" y="84" font-size="14" font-weight="800" fill="#b90000">+</text>
+        ` : `
+          <line class="hl-line" x1="770" y1="80" x2="770" y2="140" stroke="#b90000" stroke-width="4.5"/>
+          <rect class="pill-bg" x="782" y="99" width="86" height="22" rx="11" fill="#fbeaea" stroke="#b90000" stroke-width="1.2"/>
+          <text x="825" y="113" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b90000">E₂ = 0 (Corto)</text>
+        `}
+      </g>
+    `;
+
+    // Ispettore PSE
+    if (state.pseInspKey) {
+      $('pseInspPrompt').classList.add('hidden');
+      $('pseInspPanel').classList.remove('hidden');
+      const pMap = {
+        e1: ['Generatore di Tensione E₁', 'Sorgente Indipendente', 'Quando si calcola l’effetto parziale dovuto al solo E₂, il generatore ideale di tensione E₁ viene spento (V=0 → cortocircuito).', `${mv('E')}<sub>1</sub> = ${E1} V`, `Contributo su R₃: I₃' = ${fmt(I3_1*1000,2)} mA`, 'Attenzione: con segno negativo la corrente inverte il verso!'],
+        e2: ['Generatore di Tensione E₂', 'Sorgente Indipendente', 'Quando si calcola l’effetto parziale dovuto al solo E₁, il generatore E₂ viene sostituito con un cortocircuito.', `${mv('E')}<sub>2</sub> = ${E2} V`, `Contributo su R₃: I₃'' = ${fmt(I3_2*1000,2)} mA`, 'Il principio vale perché tutti gli elementi della rete sono lineari.'],
+        r1: ['Resistore Lineare R₁', 'Bipolo Lineare', 'Soddisfa la Legge di Ohm V = R₁ · I (retta passante per l’origine).', `${mv('G')}<sub>1</sub> = ${frac('1', `${mv('R')}<sub>1</sub>`)}`, `R₁ = ${R1} Ω`, 'Quando E₁ è spento, R₁ si trova in parallelo al carico R₃.'],
+        r2: ['Resistore Lineare R₂', 'Bipolo Lineare', 'Soddisfa la Legge di Ohm V = R₂ · I (retta passante per l’origine).', `${mv('G')}<sub>2</sub> = ${frac('1', `${mv('R')}<sub>2</sub>`)}`, `R₂ = ${R2} Ω`, 'Quando E₂ è spento, R₂ si trova in parallelo al carico R₃.'],
+        r3: ['Carico Centrale R₃ (Millman)', 'Analisi Nodale', 'La tensione sul nodo A si ricava con il Teorema di Millman e poi si applica I₃ = V_A / R₃.', `${mv('V')}<sub>A</sub> = ${frac(`${mv('E')}<sub>1</sub>/${mv('R')}<sub>1</sub> + ${mv('E')}<sub>2</sub>/${mv('R')}<sub>2</sub>`, `1/${mv('R')}<sub>1</sub> + 1/${mv('R')}<sub>2</sub> + 1/${mv('R')}<sub>3</sub>`)}`, `V_A = ${fmt(VA_full,3)} V → I₃ = ${fmt(I3_full*1000,2)} mA`, 'Verifica: P₃ = R₃·I₃² NON è lineare, quindi P₃ ≠ P₃′ + P₃″!']
+      }[state.pseInspKey];
+      if (pMap) {
+        $('pseInspTitle').textContent = pMap[0];
+        $('pseInspBadge').textContent = pMap[1];
+        $('pseInspBody').innerHTML = `
+          <div class="insp-card"><h4>1. Ruolo nel Circuito</h4><p>${pMap[2]}</p></div>
+          <div class="insp-card"><h4>2. Formula</h4><div class="math-block"><span class="math">${pMap[3]}</span></div></div>
+          <div class="insp-card"><h4>3. Valore Live</h4><p style="font-family:var(--font-mono); font-size:0.79rem;">${pMap[4]}</p></div>
+          <div class="insp-card"><h4>4. Osservazione</h4><p>${pMap[5]}</p></div>
+        `;
+      }
+    } else {
+      $('pseInspPrompt').classList.remove('hidden');
+      $('pseInspPanel').classList.add('hidden');
+    }
+
+    $('pseKpi1V').textContent = `${fmt(I3_1 * 1000, 2)} mA`;
+    $('pseKpi1S').textContent = `V_A' = ${fmt(VA_1, 2)} V`;
+    $('pseKpi2V').textContent = `${fmt(I3_2 * 1000, 2)} mA`;
+    $('pseKpi2S').textContent = `V_A'' = ${fmt(VA_2, 2)} V`;
+    $('pseKpi3V').textContent = `${fmt((I3_1 + I3_2) * 1000, 2)} mA`;
+    $('pseKpi4V').textContent = `${fmt(I3_full * 1000, 2)} mA`;
+    $('pseKpi4S').textContent = `V_A = ${fmt(VA_full, 2)} V`;
+    $('pseKpi5V').textContent = `${fmt(P3_full * 1000, 1)} mW`;
+    $('pseKpi5S').textContent = `P'+P'' = ${fmt((P3_1 + P3_2) * 1000, 1)} mW`;
+
+    $('pseTableBody').innerHTML = `
+      <table class="eng-table">
+        <thead>
+          <tr>
+            <th>Regime</th>
+            <th>E₁</th>
+            <th>E₂</th>
+            <th>Tensione V<sub>A</sub> [V]</th>
+            <th>Corrente I₃ [mA]</th>
+            <th>Potenza P₃ = R₃·I₃² [mW]</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Solo E₁ attivo</strong></td>
+            <td>${E1} V</td>
+            <td>0 V (corto)</td>
+            <td>${fmt(VA_1, 3)} V</td>
+            <td style="color:var(--col-p); font-weight:800;">${fmt(I3_1 * 1000, 2)} mA</td>
+            <td>${fmt(P3_1 * 1000, 1)} mW</td>
+          </tr>
+          <tr>
+            <td><strong>2. Solo E₂ attivo</strong></td>
+            <td>0 V (corto)</td>
+            <td>${E2} V</td>
+            <td>${fmt(VA_2, 3)} V</td>
+            <td style="color:var(--col-d); font-weight:800;">${fmt(I3_2 * 1000, 2)} mA</td>
+            <td>${fmt(P3_2 * 1000, 1)} mW</td>
+          </tr>
+          <tr style="background:var(--col-i-bg);">
+            <td><strong>3. Circuito Completo</strong></td>
+            <td>${E1} V</td>
+            <td>${E2} V</td>
+            <td><strong>${fmt(VA_full, 3)} V</strong></td>
+            <td style="color:var(--col-i); font-weight:800;">${fmt(I3_full * 1000, 2)} mA (= I₃'+I₃'' ✓)</td>
+            <td style="color:var(--col-err); font-weight:800;">${fmt(P3_full * 1000, 1)} mW (≠ ${fmt((P3_1+P3_2)*1000,1)} mW!)</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+    updateChallengesUI();
+  }
+
+  /* =========================================================================
+   * TAB 3: BINARIO, CA2, HEX, BCD, GRAY & ASCII
+   * ========================================================================= */
+  function renderSevenSeg(nib) {
+    const map = [
+      [1,1,1,1,1,1,0],[0,1,1,0,0,0,0],[1,1,0,1,1,0,1],[1,1,1,1,0,0,1],[0,1,1,0,0,1,1],
+      [1,0,1,1,0,1,1],[1,0,1,1,1,1,1],[1,1,1,0,0,0,0],[1,1,1,1,1,1,1],[1,1,1,1,0,1,1]
+    ];
+    const invalid = nib > 9;
+    const segs = invalid ? [1,0,0,1,1,1,1] : map[nib];
+    const on = invalid ? '#b90000' : '#008746', off = '#334155';
+    const c = i => segs[i] ? on : off;
+    $('sevenSegSvg').innerHTML = `
+      <rect x="4" y="4" width="62" height="92" rx="8" fill="#0f172a"/>
+      <rect x="20" y="13" width="30" height="6" rx="3" fill="${c(0)}"/>
+      <rect x="50" y="20" width="6" height="26" rx="3" fill="${c(1)}"/>
+      <rect x="50" y="54" width="6" height="26" rx="3" fill="${c(2)}"/>
+      <rect x="20" y="81" width="30" height="6" rx="3" fill="${c(3)}"/>
+      <rect x="14" y="54" width="6" height="26" rx="3" fill="${c(4)}"/>
+      <rect x="14" y="20" width="6" height="26" rx="3" fill="${c(5)}"/>
+      <rect x="20" y="47" width="30" height="6" rx="3" fill="${c(6)}"/>
+    `;
+    $('sevenSegLbl').textContent = invalid ? `BCD Vietato (${nib}>9)` : `Display BCD: ${nib}`;
+  }
+
+  function renderGrayWheel(pos3) {
+    const gray3 = (pos3 ^ (pos3 >> 1)).toString(2).padStart(3, '0');
+    const ang = (pos3 / 8) * 360;
+    $('grayWheelSvg').innerHTML = `
+      <circle cx="50" cy="50" r="42" fill="#e8f1fb" stroke="#003264" stroke-width="2.5"/>
+      <circle cx="50" cy="50" r="28" fill="#fff" stroke="#008184" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <g transform="rotate(${ang} 50 50)">
+        <line x1="50" y1="50" x2="50" y2="10" stroke="#d25f00" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="50" cy="14" r="4.5" fill="#d25f00"/>
+      </g>
+      <circle cx="50" cy="50" r="6" fill="#003264"/>
+    `;
+    $('grayWheelLbl').textContent = `Pos ${pos3}: Gray ${gray3}`;
+  }
+
+  function renderBinAll() {
+    const isCa2 = state.binMode === 'ca2';
+    $('binConvControls').classList.toggle('hidden', isCa2);
+    $('binCa2Controls').classList.toggle('hidden', !isCa2);
+    $('convDetailGrid').classList.toggle('hidden', isCa2);
+    $('ca2DetailGrid').classList.toggle('hidden', !isCa2);
+
+    let displayU8 = state.byteVal;
+    if (isCa2) {
+      displayU8 = toU8(state.ca2Op === 'add' ? state.ca2A + state.ca2B : state.ca2A - state.ca2B);
+      $('bitBankTitle').textContent = 'Registro Risultato ALU a 8 Bit (Complemento a 2: −128 .. +127)';
+      $('bitBankModeTag').textContent = 'MSB = bit di segno (peso −128)';
+    } else {
+      $('bitBankTitle').textContent = 'Registro a 8 Bit (1 Byte) — Clicca sui bit per commutarli (0/1)';
+      $('bitBankModeTag').textContent = 'Binario Puro: 0 .. 255';
+    }
+
+    const bank = $('bitBank');
+    bank.innerHTML = '';
+    for (let i = 7; i >= 0; i--) {
+      const bit = (displayU8 >> i) & 1;
+      const wTxt = (isCa2 && i === 7) ? '−128' : `+${Math.pow(2, i)}`;
+      const cell = document.createElement('div');
+      cell.className = `bit-cell${bit ? ' on' : ''}${isCa2 && i === 7 ? ' msb-neg' : ''}`;
+      if (!isCa2) {
+        cell.onclick = () => {
+          state.byteVal ^= (1 << i);
+          $('byteSlider').value = state.byteVal;
+          $('byteNum').value = state.byteVal;
+          renderBinAll();
+        };
+      }
+      cell.innerHTML = `
+        <div class="bit-weight">${wTxt}</div>
+        <div class="bit-val">${bit}</div>
+        <div class="bit-pos">b${i}${i === 7 ? ' MSB' : (i === 0 ? ' LSB' : '')}</div>
+      `;
+      bank.appendChild(cell);
+    }
+
+    const bStr = bin8(displayU8);
+    const hexStr = displayU8.toString(16).toUpperCase().padStart(2, '0');
+    const bcdStr = String(displayU8).split('').map(d => parseInt(d, 10).toString(2).padStart(4, '0')).join(' ');
+    const grayStr = bin8(displayU8 ^ (displayU8 >> 1));
+    const sVal = fromS8(displayU8);
+
+    $('kpiBin').textContent = `${bStr}₂`;
+    $('kpiBinSub').textContent = `Unsigned (0..255): ${displayU8}`;
+    $('kpiHex').textContent = `${hexStr}₁₆`;
+    $('kpiHexSub').textContent = `Notazione C: 0x${hexStr}`;
+    $('kpiBcd').textContent = bcdStr;
+    $('kpiGray').textContent = grayStr;
+    $('kpiSigned').textContent = `${sVal >= 0 ? '+' + sVal : sVal}`;
+    $('kpiAsciiSub').textContent = (displayU8 >= 32 && displayU8 <= 126)
+      ? `ASCII: '${String.fromCharCode(displayU8)}'`
+      : (displayU8 < 32 ? `ASCII: ctrl (${displayU8})` : 'ASCII: >127');
+
+    if (!isCa2) {
+      renderSevenSeg(displayU8 & 0x0F);
+      renderGrayWheel(displayU8 & 0x07);
+
+      const terms = [];
+      for (let i = 7; i >= 0; i--) if ((displayU8 >> i) & 1) terms.push(`1×${Math.pow(2, i)}`);
+      $('weightsDetailBody').innerHTML = `
+        <p style="font-size:0.82rem; margin-bottom:6px;"><strong>1. Somma pesata (Binario &rarr; Decimale):</strong></p>
+        <div class="math-block"><span class="math">${bStr}<sub>2</sub> = ${terms.length ? terms.join(' + ') : '0'} = <strong>${displayU8}<sub>10</sub></strong></span></div>
+        <p style="font-size:0.82rem; margin:10px 0 6px;"><strong>2. Raggruppamento Nibble (Binario &rarr; Esadecimale):</strong></p>
+        <div class="math-block"><span class="math">[${bStr.slice(0,4)}] → <strong>${hexStr[0]}</strong> &nbsp;|&nbsp; [${bStr.slice(4)}] → <strong>${hexStr[1]}</strong> &nbsp;⇒&nbsp; <strong>0x${hexStr}</strong></span></div>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">
+          In <strong>Codice BCD</strong> ogni cifra decimale di <strong>${displayU8}</strong> si codifica separatamente su 4 bit: <span style="font-family:var(--font-mono); color:var(--col-d); font-weight:700;">${bcdStr}</span>.
+        </p>
+      `;
+
+      let rows = '', tmp = displayU8, idx = 0;
+      if (tmp === 0) {
+        rows = `<tr><td>0 ÷ 2</td><td>0</td><td><strong>0</strong></td><td>LSB = MSB</td></tr>`;
+      } else {
+        while (tmp > 0) {
+          const q = Math.floor(tmp / 2), r = tmp % 2;
+          rows += `<tr><td>${tmp} ÷ 2</td><td>${q}</td><td style="color:var(--col-p); font-weight:800;">${r}</td><td>${idx === 0 ? '↑ Primo resto (LSB)' : (q === 0 ? '↑ Ultimo resto (MSB)' : '↑')}</td></tr>`;
+          tmp = q; idx++;
+        }
+      }
+      $('divisionsDetailBody').innerHTML = `
+        <table class="eng-table">
+          <thead><tr><th>Divisione</th><th>Quoziente</th><th>Resto</th><th>Ordine Lettura</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    } else {
+      const A = state.ca2A, B = state.ca2B, op = state.ca2Op;
+      const uA = toU8(A), uB = toU8(B);
+      const effB = op === 'sub' ? -B : B;
+      const uEffB = toU8(effB);
+      const invB = (~uB) & 0xFF;
+      const ca2B = (invB + 1) & 0xFF;
+
+      $('ca2LeftBody').innerHTML = `
+        <p style="font-size:0.82rem;"><strong>Operandi su registri fissi a 8 bit:</strong></p>
+        <div class="math-block"><span class="math">A = ${A >= 0 ? '+' + A : A} &nbsp;→&nbsp; <strong>${bin8(uA)}</strong></span></div>
+        <div class="math-block"><span class="math">B = ${B >= 0 ? '+' + B : B} &nbsp;→&nbsp; <strong>${bin8(uB)}</strong></span></div>
+        ${op === 'sub' ? `
+          <p style="font-size:0.82rem; margin-top:8px;"><strong>Trasformazione A − B = A + CA2(B):</strong></p>
+          <div class="math-block" style="font-size:0.86rem;"><span class="math">
+            1) Binario di B: ${bin8(uB)}<br>
+            2) Inversione bit (CA1): ${bin8(invB)}<br>
+            3) Aggiungo +1 (CA2): <strong>${bin8(ca2B)}</strong> (${effB >= 0 ? '+' + effB : effB})
+          </span></div>
+        ` : `<p style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">In addizione diretta A + B la ALU somma direttamente i due registri CA2.</p>`}
+      `;
+
+      let carries = new Array(9).fill(0), sumBits = new Array(8).fill(0);
+      for (let i = 0; i < 8; i++) {
+        const s = ((uA >> i) & 1) + ((uEffB >> i) & 1) + carries[i];
+        sumBits[7 - i] = s % 2;
+        carries[i + 1] = Math.floor(s / 2);
+      }
+      const uRes = (uA + uEffB) & 0xFF;
+      const resS = fromS8(uRes);
+      const msbA = (uA >> 7) & 1, msbB = (uEffB >> 7) & 1, msbR = (uRes >> 7) & 1;
+      const ovf = (msbA === msbB) && (msbR !== msbA);
+
+      const cRow = carries.slice(1).reverse().map(c => `<td style="color:var(--col-err); font-size:0.72rem;">${c}</td>`).join('');
+      const aRow = bin8(uA).split('').map(b => `<td>${b}</td>`).join('');
+      const bRow = bin8(uEffB).split('').map(b => `<td>${b}</td>`).join('');
+      const rRow = sumBits.map((b, idx) => `<td style="font-weight:800; background:${idx === 0 ? 'var(--gold-bg)' : 'var(--col-p-bg)'};">${b}</td>`).join('');
+
+      $('ca2RightBody').innerHTML = `
+        <table class="eng-table">
+          <tr><th>Riporti</th><td style="color:#94a3b8;">${carries[8] ? '<s>1</s>' : '0'}</td>${cRow}</tr>
+          <tr><th>A (${A})</th><td></td>${aRow}</tr>
+          <tr><th>+ (${effB})</th><td></td>${bRow}</tr>
+          <tr><th>Risultato</th><td style="font-size:0.68rem; color:#64748b;">${carries[8] ? 'scartato' : ''}</td>${rRow}</tr>
+        </table>
+        <div class="info-pill" style="margin-top:10px; background:${ovf ? 'var(--col-err-bg)' : 'var(--col-i-bg)'}; color:${ovf ? 'var(--col-err)' : '#14532d'}; border-color:${ovf ? '#fca5a5' : '#86efac'};">
+          <strong>Risultato registro 8 bit:</strong> ${bin8(uRes)} = <strong>${resS >= 0 ? '+' + resS : resS}</strong> (atteso: ${A + effB})<br>
+          ${ovf ? '⚠ <strong>OVERFLOW!</strong> Operandi concordi (MSB=' + msbA + ') con risultato discorde (MSB=' + msbR + ').' : '✓ <strong>Nessun Overflow:</strong> risultato valido nell’intervallo [−128 ; +127].'}
+        </div>
+      `;
+    }
+    updateChallengesUI();
+  }
+
+  /* =========================================================================
+   * TAB 4: 6 SFIDE GUIDATE SU MODULO 1
+   * ========================================================================= */
+  const CHALLENGES = [
+    {
+      id: 'm1_adc',
+      title: 'Sfida 1 — Risoluzione ADC e Quantizzazione',
+      desc: 'Nel Tab 1 (Segnali & ADC), imposta la risoluzione a n = 4 bit (16 livelli) con N = 20 campioni/periodo per portare il passo ΔV sotto 0.35 V.',
+      note: 'Con 4 bit hai 2⁴ = 16 livelli (codici 0..15) e passo ΔV = 5 / 15 = 0.333 V.',
+      load() {
+        state.adcBits = 2; state.adcSamp = 12;
+        $('adcBits').value = 2; $('adcBitsVal').textContent = '2 bit';
+        $('adcSamp').value = 12; $('adcSampVal').textContent = '12';
+        switchTab('adc');
+      },
+      eval() {
+        const stepV = 5.0 / (Math.pow(2, state.adcBits) - 1);
+        return [
+          { label: `Risoluzione n = 4 bit (ora ${state.adcBits} bit)`, ok: state.adcBits === 4 },
+          { label: `Campioni N = 20 (ora ${state.adcSamp})`, ok: state.adcSamp === 20 },
+          { label: `Passo ΔV ≤ 0.35 V (ora ${fmt(stepV,3)} V)`, ok: stepV <= 0.35 }
+        ];
+      }
+    },
+    {
+      id: 'm1_pse',
+      title: 'Sfida 2 — Principio di Sovrapposizione (PSE)',
+      desc: 'Nel Tab 2 (Linearità & PSE), imposta E₁ = 15 V, E₂ = 9 V con R₁ = R₂ = R₃ = 100 Ω e verifica che I₃ = 80.00 mA.',
+      note: 'Con le 3 resistenze uguali a 100 Ω: I₃′ = 50 mA, I₃″ = 30 mA → I₃ = 80 mA.',
+      load() {
+        state.pseMode = 'both';
+        state.pseE1 = 10; state.pseE2 = 5; state.pseR1 = 100; state.pseR2 = 100; state.pseR3 = 50;
+        syncPseUI();
+        switchTab('pse');
+      },
+      eval() {
+        return [
+          { label: `E₁ = 15 V (ora ${state.pseE1} V)`, ok: state.pseE1 === 15 },
+          { label: `E₂ = 9 V (ora ${state.pseE2} V)`, ok: state.pseE2 === 9 },
+          { label: `R₁ = R₂ = R₃ = 100 Ω`, ok: state.pseR1 === 100 && state.pseR2 === 100 && state.pseR3 === 100 }
+        ];
+      }
+    },
+    {
+      id: 'm1_hex',
+      title: 'Sfida 3 — Dal Binario all’Esadecimale (0xA5)',
+      desc: 'Nel Tab 3 (Codici 0..255), imposta i bit del registro a 8 bit per ottenere esattamente il codice esadecimale 0xA5 (165₁₀).',
+      note: 'A₁₆ = 1010₂ (nibble alto), 5₁₆ = 0101₂ (nibble basso) → 10100101₂.',
+      load() {
+        state.binMode = 'conv'; state.byteVal = 0;
+        syncBinUI();
+        switchTab('bin');
+      },
+      eval() {
+        const hex = state.byteVal.toString(16).toUpperCase().padStart(2, '0');
+        return [
+          { label: 'Modalità Codici (0..255)', ok: state.binMode === 'conv' },
+          { label: `Valore Hex = 0xA5 (ora 0x${hex})`, ok: state.byteVal === 0xA5 }
+        ];
+      }
+    },
+    {
+      id: 'm1_ascii',
+      title: 'Sfida 4 — Codifica ASCII (Lettera "K")',
+      desc: 'Nel Tab 3 (Codici 0..255), componi il byte corrispondente al carattere ASCII maiuscolo \'K\' (sapendo che \'A\' = 65).',
+      note: 'Contando da A=65 in avanti: K è l’11ª lettera, quindi 65 + 10 = 75 (0x4B).',
+      load() {
+        state.binMode = 'conv'; state.byteVal = 65;
+        syncBinUI();
+        switchTab('bin');
+      },
+      eval() {
+        const ch = (state.byteVal >= 32 && state.byteVal <= 126) ? String.fromCharCode(state.byteVal) : '?';
+        return [
+          { label: 'Modalità Codici (0..255)', ok: state.binMode === 'conv' },
+          { label: `Carattere ASCII = 'K' (ora '${ch}')`, ok: state.byteVal === 75 }
+        ];
+      }
+    },
+    {
+      id: 'm1_ca2_sub',
+      title: 'Sfida 5 — Sottrazione in Complemento a 2',
+      desc: 'Nel Tab 3 (Aritmetica CA2), esegui la sottrazione A − B con A = 45 e B = 70 verificando il risultato −25 senza Overflow.',
+      note: 'La ALU trasforma 45 − 70 in 45 + CA2(70). Segni discordi → overflow impossibile.',
+      load() {
+        state.binMode = 'ca2'; state.ca2A = 20; state.ca2B = 10; state.ca2Op = 'add';
+        syncBinUI();
+        switchTab('bin');
+      },
+      eval() {
+        const res = state.ca2Op === 'sub' ? state.ca2A - state.ca2B : state.ca2A + state.ca2B;
+        return [
+          { label: 'Modalità Aritmetica CA2', ok: state.binMode === 'ca2' },
+          { label: 'Operazione Sottrazione (A − B)', ok: state.ca2Op === 'sub' },
+          { label: `A = 45 e B = 70 (ora ${state.ca2A}, ${state.ca2B})`, ok: state.ca2A === 45 && state.ca2B === 70 },
+          { label: `Risultato = −25 (ora ${res})`, ok: res === -25 }
+        ];
+      }
+    },
+    {
+      id: 'm1_ca2_ovf',
+      title: 'Sfida 6 — Provoca un Overflow su 8 Bit!',
+      desc: 'Nel Tab 3 (Aritmetica CA2), imposta una SOMMA (A + B) di due numeri positivi che superi +127, provocando il flag di OVERFLOW.',
+      note: 'Esempio: 90 + 50 = 140 > 127 → il bit di segno diventa 1 e il registro legge −116!',
+      load() {
+        state.binMode = 'ca2'; state.ca2A = 30; state.ca2B = 20; state.ca2Op = 'add';
+        syncBinUI();
+        switchTab('bin');
+      },
+      eval() {
+        const isPos = state.ca2A > 0 && state.ca2B > 0;
+        const ovf = state.ca2Op === 'add' && isPos && (state.ca2A + state.ca2B > 127);
+        return [
+          { label: 'Modalità Aritmetica CA2', ok: state.binMode === 'ca2' },
+          { label: 'Operazione Somma (A + B)', ok: state.ca2Op === 'add' },
+          { label: 'Entrambi gli operandi positivi', ok: isPos },
+          { label: 'Overflow rilevato (A + B > 127)', ok: ovf }
+        ];
+      }
+    }
+  ];
+
+  function updateChallengesUI() {
+    const grid = $('challengesGrid');
+    grid.innerHTML = '';
+    CHALLENGES.forEach(ch => {
+      const checks = ch.eval();
+      if (checks.every(c => c.ok) && (state.activeChallengeId === ch.id || !state.completedChallenges[ch.id])) {
+        state.completedChallenges[ch.id] = true;
+      }
+      const done = Boolean(state.completedChallenges[ch.id]);
+      const card = document.createElement('div');
+      card.className = `ch-card${done ? ' done' : ''}`;
+      card.innerHTML = `
+        <div>
+          <div class="ch-head">
+            <h3 style="font-size:0.94rem; color:var(--navy);">${ch.title}</h3>
+            <span class="ch-badge ${done ? 'done' : 'todo'}">${done ? '✓ Completata' : 'Da fare'}</span>
+          </div>
+          <p style="font-size:0.81rem; margin:6px 0 8px;">${ch.desc}</p>
+          <ul class="ch-list">${checks.map(c => `<li><strong style="color:${c.ok ? 'var(--col-i)' : 'var(--col-err)'};">${c.ok ? '✓' : '✗'}</strong> ${c.label}</li>`).join('')}</ul>
+          <div class="ch-note" style="margin-top:8px;">${ch.note}</div>
+        </div>
+        <button type="button" class="btn primary full" data-load-ch="${ch.id}">Avvia Sfida nel Laboratorio →</button>
+      `;
+      grid.appendChild(card);
+    });
+
+    const banner = $('activeChallengeBanner');
+    if (state.activeChallengeId) {
+      const ch = CHALLENGES.find(c => c.id === state.activeChallengeId);
+      const checks = ch.eval(), ok = checks.every(c => c.ok);
+      banner.className = `challenge-banner visible${ok ? ' passed' : ''}`;
+      $('cbTitle').textContent = ok ? `🎉 ${ch.title} — COMPLETATA!` : `🎯 ${ch.title}`;
+      $('cbDesc').textContent = ch.desc;
+      $('cbChips').innerHTML = checks.map(c => `<span class="chip ${c.ok ? 'ok' : 'ko'}">${c.ok ? '✓' : '✗'} ${c.label}</span>`).join('');
+    } else {
+      banner.className = 'challenge-banner';
+    }
+    updateSummaryText();
+  }
+
+  function updateSummaryText() {
+    const name = ($('studentName').value || '[Inserire Nome e Cognome]').trim();
+    const cls = ($('studentClass').value || '3ET1').trim();
+    const lines = [
+      `RIEPILOGO ESERCITAZIONE — MODULO 1 (Classe 3ET1)`,
+      `Studente: ${name}   |   Classe: ${cls}   |   Data: ${new Date().toLocaleDateString('it-IT')}`,
+      `Docente: Prof. Nicola Di Giacomo — I.I.S. Ettore Majorana, Cesano Maderno`,
+      `------------------------------------------------------------------------`,
+      `Sfide completate: ${Object.keys(state.completedChallenges).length} / ${CHALLENGES.length}`, ``
+    ];
+    CHALLENGES.forEach(ch => {
+      const done = Boolean(state.completedChallenges[ch.id]);
+      lines.push(`${done ? '[✓]' : '[ ]'} ${ch.title} — ${done ? 'COMPLETATA' : 'Da completare'}`);
+    });
+    $('summaryPre').textContent = lines.join('\n');
+  }
+
+  /* ===== EVENTI UI ===== */
+  // Tab 1 (ADC)
+  $('sigWave').addEventListener('change', e => { state.sigWave = e.target.value; renderAdcAll(); });
+  $('adcBits').addEventListener('input', e => { state.adcBits = +e.target.value; $('adcBitsVal').textContent = `${state.adcBits} bit`; renderAdcAll(); });
+  $('tab-adc').addEventListener('click', e => {
+    const b = e.target.closest('[data-bits]'); if (!b) return;
+    state.adcBits = +b.dataset.bits;
+    $('adcBits').value = state.adcBits;
+    $('adcBitsVal').textContent = `${state.adcBits} bit`;
+    renderAdcAll();
+  });
+  $('adcSamp').addEventListener('input', e => {
+    state.adcSamp = +e.target.value;
+    $('adcSampVal').textContent = state.adcSamp;
+    state.adcSampleIdx = clamp(state.adcSampleIdx, 0, state.adcSamp - 1);
+    renderAdcAll();
+  });
+  $('showQErr').addEventListener('change', e => { state.showQErr = e.target.checked; renderAdcAll(); });
+  $('adcScrubber').addEventListener('input', e => { state.adcPlaying = false; state.adcSampleIdx = +e.target.value; renderAdcAll(); });
+  $('adcPlayBtn').addEventListener('click', () => { state.adcPlaying = true; });
+  $('adcPauseBtn').addEventListener('click', () => { state.adcPlaying = false; });
+  $('adcResetBtn').addEventListener('click', () => { state.adcPlaying = false; state.adcSampleIdx = 0; renderAdcAll(); });
+  $('adcSvg').addEventListener('click', e => {
+    const g = e.target.closest('[data-adcinsp]'); if (!g) return;
+    state.adcInspKey = state.adcInspKey === g.dataset.adcinsp ? null : g.dataset.adcinsp;
+    renderAdcSvg(); renderAdcInspector();
+  });
+  $('adcInspClose').addEventListener('click', () => { state.adcInspKey = null; renderAdcSvg(); renderAdcInspector(); });
+
+  // Tab 2 (PSE)
+  function syncPseUI() {
+    $('pseModeRow').querySelectorAll('button').forEach(b => b.classList.toggle('primary', b.dataset.pse === state.pseMode));
+    $('pseE1').value = state.pseE1; $('pseE1Num').value = state.pseE1; $('pseE1Val').textContent = `${state.pseE1} V`;
+    $('pseE2').value = state.pseE2; $('pseE2Num').value = state.pseE2; $('pseE2Val').textContent = `${state.pseE2} V`;
+    $('pseR1').value = state.pseR1; $('pseR1Val').textContent = `${state.pseR1} Ω`;
+    $('pseR2').value = state.pseR2; $('pseR2Val').textContent = `${state.pseR2} Ω`;
+    $('pseR3').value = state.pseR3; $('pseR3Val').textContent = `${state.pseR3} Ω`;
+  }
+  $('pseModeRow').addEventListener('click', e => {
+    const b = e.target.closest('[data-pse]'); if (!b) return;
+    state.pseMode = b.dataset.pse; syncPseUI(); renderPseAll();
+  });
+  $('pseE1').addEventListener('input', e => { state.pseE1 = +e.target.value; syncPseUI(); renderPseAll(); });
+  $('pseE1Num').addEventListener('input', e => { state.pseE1 = clamp(+e.target.value || 0, -24, 24); syncPseUI(); renderPseAll(); });
+  $('pseE2').addEventListener('input', e => { state.pseE2 = +e.target.value; syncPseUI(); renderPseAll(); });
+  $('pseE2Num').addEventListener('input', e => { state.pseE2 = clamp(+e.target.value || 0, -24, 24); syncPseUI(); renderPseAll(); });
+  $('pseR1').addEventListener('input', e => { state.pseR1 = +e.target.value; syncPseUI(); renderPseAll(); });
+  $('pseR2').addEventListener('input', e => { state.pseR2 = +e.target.value; syncPseUI(); renderPseAll(); });
+  $('pseR3').addEventListener('input', e => { state.pseR3 = +e.target.value; syncPseUI(); renderPseAll(); });
+  $('pseSvg').addEventListener('click', e => {
+    const g = e.target.closest('[data-pseinsp]'); if (!g) return;
+    state.pseInspKey = state.pseInspKey === g.dataset.pseinsp ? null : g.dataset.pseinsp;
+    renderPseAll();
+  });
+  $('pseInspClose').addEventListener('click', () => { state.pseInspKey = null; renderPseAll(); });
+
+  // Tab 3 (Binario & CA2)
+  function syncBinUI() {
+    $('binModeToggle').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.bmode === state.binMode));
+    $('ca2OpToggle').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.op === state.ca2Op));
+    $('byteSlider').value = state.byteVal; $('byteNum').value = state.byteVal;
+    $('ca2ASlider').value = state.ca2A; $('ca2ANum').value = state.ca2A;
+    $('ca2BSlider').value = state.ca2B; $('ca2BNum').value = state.ca2B;
+  }
+  $('binModeToggle').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.binMode = b.dataset.bmode; syncBinUI(); renderBinAll();
+  });
+  $('byteSlider').addEventListener('input', e => { state.byteVal = +e.target.value; syncBinUI(); renderBinAll(); });
+  $('byteNum').addEventListener('input', e => { state.byteVal = clamp(Math.round(+e.target.value || 0), 0, 255); syncBinUI(); renderBinAll(); });
+  $('binConvControls').addEventListener('click', e => {
+    const b = e.target.closest('[data-bval]'); if (!b) return;
+    state.byteVal = +b.dataset.bval; syncBinUI(); renderBinAll();
+  });
+  $('btnRandByte').addEventListener('click', () => { state.byteVal = Math.floor(Math.random() * 256); syncBinUI(); renderBinAll(); });
+
+  $('ca2OpToggle').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.ca2Op = b.dataset.op; syncBinUI(); renderBinAll();
+  });
+  $('ca2ASlider').addEventListener('input', e => { state.ca2A = +e.target.value; syncBinUI(); renderBinAll(); });
+  $('ca2ANum').addEventListener('input', e => { state.ca2A = clamp(Math.round(+e.target.value || 0), -128, 127); syncBinUI(); renderBinAll(); });
+  $('ca2BSlider').addEventListener('input', e => { state.ca2B = +e.target.value; syncBinUI(); renderBinAll(); });
+  $('ca2BNum').addEventListener('input', e => { state.ca2B = clamp(Math.round(+e.target.value || 0), -128, 127); syncBinUI(); renderBinAll(); });
+  $('btnCa2Ovf').addEventListener('click', () => { state.ca2A = 90; state.ca2B = 50; state.ca2Op = 'add'; syncBinUI(); renderBinAll(); });
+  $('btnCa2Neg').addEventListener('click', () => { state.ca2A = 12; state.ca2B = 25; state.ca2Op = 'sub'; syncBinUI(); renderBinAll(); });
+  $('btnCa2Pos').addEventListener('click', () => { state.ca2A = 25; state.ca2B = 12; state.ca2Op = 'sub'; syncBinUI(); renderBinAll(); });
+
+  // Tab 4 (Sfide)
+  $('challengesGrid').addEventListener('click', e => {
+    const btn = e.target.closest('[data-load-ch]'); if (!btn) return;
+    const ch = CHALLENGES.find(c => c.id === btn.dataset.loadCh); if (!ch) return;
+    state.activeChallengeId = ch.id;
+    ch.load();
+    updateChallengesUI();
+    showToast(`Sfida avviata: ${ch.title}`);
+  });
+  $('cbCloseBtn').addEventListener('click', () => { state.activeChallengeId = null; updateChallengesUI(); });
+  $('studentName').addEventListener('input', updateSummaryText);
+  $('studentClass').addEventListener('input', updateSummaryText);
+  $('btnCopySummary').addEventListener('click', () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = $('summaryPre').textContent;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Riepilogo copiato negli appunti!');
+    } catch { showToast('Seleziona manualmente il testo per copiarlo.'); }
+  });
+  $('btnPrintSummary').addEventListener('click', () => window.print());
+
+  // Tooltip Oscilloscopio ADC
+  const tooltip = $('chartTooltip');
+  $('adcCanvas').addEventListener('mousemove', e => {
+    if (!adcChartMeta) { tooltip.style.display = 'none'; return; }
+    const rect = $('adcCanvas').getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const pw = adcChartMeta.w - adcChartMeta.pad.l - adcChartMeta.pad.r;
+    if (mx < adcChartMeta.pad.l || mx > adcChartMeta.pad.l + pw) { tooltip.style.display = 'none'; return; }
+    const fr = (mx - adcChartMeta.pad.l) / pw;
+    const k = clamp(Math.round(fr * adcChartMeta.N), 0, adcChartMeta.N - 1);
+    const vr = sigValueAt(k / adcChartMeta.N);
+    const c = clamp(Math.round(vr / adcChartMeta.stepV), 0, adcChartMeta.maxCode);
+    const vq = c * adcChartMeta.stepV;
+    tooltip.innerHTML = `Campione k = ${k}<br>Analogico: ${fmt(vr,3)} V<br>Digitale: ${fmt(vq,3)} V (${c.toString(2).padStart(state.adcBits,'0')}₂)`;
+    tooltip.style.display = 'block';
+    tooltip.style.left = `${Math.min(window.innerWidth - 210, e.clientX + 14)}px`;
+    tooltip.style.top = `${Math.max(10, e.clientY - 12)}px`;
+  });
+  $('adcCanvas').addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+
+  // Loop animazione campionamento
+  let lastTick = 0;
+  function tickLoop(ts) {
+    if (ts - lastTick > 420) {
+      lastTick = ts;
+      if (state.adcPlaying && state.tab === 'adc') {
+        state.adcSampleIdx = (state.adcSampleIdx + 1) % state.adcSamp;
+        renderAdcAll();
+      }
+    }
+    requestAnimationFrame(tickLoop);
+  }
+
+  window.addEventListener('resize', () => {
+    if (state.tab === 'adc') renderAdcAll();
+  });
+
+  // Init
+  syncPseUI();
+  syncBinUI();
+  renderAdcAll();
+  renderPseAll();
+  renderBinAll();
+  updateChallengesUI();
+  requestAnimationFrame(tickLoop);
+})();
+</script>
+</body>
+</html>
